@@ -46,5 +46,18 @@ A full-stack culinary management application built with .NET 8, React, and Clean
 3. Run: `docker-compose up --build`.
 4. Access the UI at `http://localhost:80`.
 
+## 📚 Documentation
+
+Comprehensive documentation is available in the [`docs/`](./docs/) directory:
+
+- **[Architecture](./docs/ARCHITECTURE.md)**: System architecture and design patterns
+- **[Request Flow](./docs/REQUEST_FLOW.md)**: How requests are processed
+- **[Authentication](./docs/AUTHENTICATION.md)**: Authentication and authorization flows
+- **[API Documentation](./docs/API_DOCUMENTATION.md)**: Complete API reference
+- **[Database Schema](./docs/DATABASE_SCHEMA.md)**: Database structure and relationships
+- **[Setup Guide](./docs/SETUP_GUIDE.md)**: Detailed setup and configuration instructions
+
+Start with the [Documentation Index](./docs/README.md) for a complete overview.
+
 ## 📜 License
 MIT
