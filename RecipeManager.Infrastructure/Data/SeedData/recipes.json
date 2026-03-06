@@ -1,0 +1,145 @@
+[
+  {
+    "Name": "Classic Margherita Pizza",
+    "Description": "A simple yet delicious Italian pizza with fresh tomatoes, mozzarella, and basil.",
+    "Ingredients": [
+      "1 pizza dough",
+      "1/2 cup tomato sauce",
+      "8 oz fresh mozzarella cheese",
+      "Fresh basil leaves",
+      "Olive oil"
+    ],
+    "Steps": [
+      "Preheat oven to 450°F (230°C).",
+      "Roll out the dough on a floured surface.",
+      "Spread tomato sauce evenly over the dough.",
+      "Add slices of fresh mozzarella.",
+      "Bake for 10-12 minutes until crust is golden.",
+      "Top with fresh basil and a drizzle of olive oil."
+    ],
+    "CookingTimeMinutes": 20,
+    "ServingSize": 2,
+    "Category": "Italian",
+    "Tags": [
+      "Pizza",
+      "Vegetarian",
+      "Quick"
+    ],
+    "UserEmail": "admin@recipe.com"
+  },
+  {
+    "Name": "Creamy Mushroom Risotto",
+    "Description": "A rich and earthy Italian classic made with arborio rice and sautéed mushrooms.",
+    "Ingredients": [
+      "1.5 cups arborio rice",
+      "1 lb mixed mushrooms, sliced",
+      "4 cups vegetable broth, warm",
+      "1/2 cup parmesan cheese",
+      "2 tbsp butter",
+      "1 onion, finely chopped"
+    ],
+    "Steps": [
+      "Sauté onions and mushrooms in butter until soft.",
+      "Add arborio rice and toast for 2 minutes.",
+      "Add warm broth one ladle at a time, stirring constantly.",
+      "Wait for liquid to be absorbed before adding more.",
+      "Continue until rice is creamy and tender.",
+      "Stir in parmesan cheese and serve."
+    ],
+    "CookingTimeMinutes": 35,
+    "ServingSize": 3,
+    "Category": "Italian",
+    "Tags": [
+      "Risotto",
+      "Vegetarian",
+      "Comfort Food"
+    ],
+    "UserEmail": "user@recipe.com"
+  },
+  {
+    "Name": "Vegetable Pad Thai",
+    "Description": "A classic sweet and savory Thai noodle dish with tofu and fresh vegetables.",
+    "Ingredients": [
+      "8 oz rice noodles",
+      "1/2 cup firm tofu, cubed",
+      "2 cups bean sprouts",
+      "1/4 cup crushed peanuts",
+      "2 tbsp tamarind paste",
+      "2 tbsp soy sauce"
+    ],
+    "Steps": [
+      "Soak rice noodles in warm water until soft.",
+      "Sauté tofu in a large pan until golden.",
+      "Add noodles and stir in tamarind paste and soy sauce.",
+      "Toss with bean sprouts and cook for 2 minutes.",
+      "Top with crushed peanuts and fresh lime.",
+      "Serve hot."
+    ],
+    "CookingTimeMinutes": 20,
+    "ServingSize": 2,
+    "Category": "Thai",
+    "Tags": [
+      "Noodles",
+      "Vegetarian",
+      "Dairy-Free"
+    ],
+    "UserEmail": "admin@recipe.com"
+  },
+  {
+    "Name": "Greek Chickpea Salad",
+    "Description": "A fresh and protein-packed salad with chickpeas, feta cheese, and Mediterranean vegetables.",
+    "Ingredients": [
+      "2 cans chickpeas, drained",
+      "1 cucumber, diced",
+      "1 cup cherry tomatoes, halved",
+      "1/2 cup feta cheese, crumbled",
+      "1/4 cup red onion, sliced",
+      "Lemon-oregano dressing"
+    ],
+    "Steps": [
+      "Combine chickpeas, cucumber, tomatoes, and red onion in a large bowl.",
+      "Toss with the lemon-oregano dressing.",
+      "Gently stir in the crumbled feta cheese.",
+      "Chill in the refrigerator for 30 minutes before serving.",
+      "Garnish with fresh parsley if desired."
+    ],
+    "CookingTimeMinutes": 10,
+    "ServingSize": 4,
+    "Category": "Mediterranean",
+    "Tags": [
+      "Salad",
+      "Vegetarian",
+      "Healthy"
+    ],
+    "UserEmail": "user@recipe.com"
+  },
+  {
+    "Name": "Avocado Toast",
+    "Description": "A healthy and trendy breakfast choice with creamy avocado, chili flakes, and a poached egg.",
+    "Ingredients": [
+      "2 slices of sourdough bread",
+      "1 ripe avocado",
+      "1 tsp lemon juice",
+      "Red chili flakes",
+      "2 eggs",
+      "Salt and pepper"
+    ],
+    "Steps": [
+      "Toast the sourdough bread until golden brown.",
+      "Mash the avocado with lemon juice, salt, and pepper in a bowl.",
+      "Poach two eggs in simmering water for 3-4 minutes.",
+      "Spread the avocado mixture onto the toast.",
+      "Top with a poached egg per slice.",
+      "Sprinkle with red chili flakes."
+    ],
+    "CookingTimeMinutes": 10,
+    "ServingSize": 2,
+    "Category": "Breakfast",
+    "Tags": [
+      "Healthy",
+      "Vegetarian",
+      "Quick"
+    ],
+    "UserEmail": "user@recipe.com"
+  }
+]

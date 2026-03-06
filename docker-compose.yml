@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: recipe-manager-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: recipemanager
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: RecipeManager.API/Dockerfile
+    container_name: recipe-manager-api
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=db;Database=recipemanager;Username=postgres;Password=password
+      - JwtSettings__Secret=SuperSecretKeyThatIsAtLeast32CharactersLong!
+      - JwtSettings__Issuer=RecipeManager
+      - JwtSettings__Audience=RecipeManager
+      - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
+      - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
+      - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
+    ports:
+      - "5000:8080"
+    depends_on:
+      - db
+
+  ui:
+    build:
+      context: ./RecipeManager.UI
+      dockerfile: Dockerfile
+    container_name: recipe-manager-ui
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="RecipeManager.API/RecipeManager.API.csproj" />
+  <Project Path="RecipeManager.Application/RecipeManager.Application.csproj" />
+  <Project Path="RecipeManager.Domain/RecipeManager.Domain.csproj" />
+  <Project Path="RecipeManager.Infrastructure/RecipeManager.Infrastructure.csproj" />
+</Solution>

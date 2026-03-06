@@ -1,0 +1,18 @@
+[
+  {
+    "Email": "admin@recipe.com",
+    "UserName": "admin",
+    "Password": "AdminPassword123!",
+    "FirstName": "System",
+    "LastName": "Administrator",
+    "Roles": ["Admin", "User"]
+  },
+  {
+    "Email": "user@recipe.com",
+    "UserName": "johndoe",
+    "Password": "UserPassword123!",
+    "FirstName": "John",
+    "LastName": "Doe",
+    "Roles": ["User"]
+  }
+]
