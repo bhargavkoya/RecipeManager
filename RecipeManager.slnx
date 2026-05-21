@@ -3,4 +3,5 @@
   <Project Path="RecipeManager.Application/RecipeManager.Application.csproj" />
   <Project Path="RecipeManager.Domain/RecipeManager.Domain.csproj" />
   <Project Path="RecipeManager.Infrastructure/RecipeManager.Infrastructure.csproj" />
+  <Project Path="RecipeManager.UnitTests/RecipeManager.UnitTests.csproj" />
 </Solution>
