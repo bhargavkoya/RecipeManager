@@ -317,11 +317,11 @@ cd RecipeManager.UI
 npm run dev
 ```
 
-### Access Points
+### Access Points (local, non-Docker)
 
-- **Frontend**: http://localhost:5173
-- **Backend API**: http://localhost:5000
-- **Swagger UI**: http://localhost:5000/swagger
+- **Frontend**: http://localhost:5173 (set `VITE_API_URL=https://localhost:5001/api` in `RecipeManager.UI/.env`)
+- **Backend API**: https://localhost:5001
+- **Swagger UI**: https://localhost:5001/swagger
 
 ---
 
@@ -331,30 +331,44 @@ npm run dev
 
 - Docker Desktop installed and running
 
-### Using Docker Compose
+### Using Docker Compose (recommended)
 
-1. **Create `.env` file** (if not exists):
-
-```env
-POSTGRES_USER=admin
-POSTGRES_PASSWORD=admin123
-POSTGRES_DB=recipe_manager_db
-CLOUDINARY_CLOUD_NAME=your-cloud-name
-CLOUDINARY_API_KEY=your-api-key
-CLOUDINARY_API_SECRET=your-api-secret
-```
-
-2. **Build and Run**:
+From the repository root:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-3. **Access Application**:
+Accept the browser self-signed certificate warning once.
 
-- Frontend: http://localhost:80
-- Backend API: http://localhost:5000
-- Swagger: http://localhost:5000/swagger
+| Service | URL |
+|---------|-----|
+| **App (UI)** | https://localhost |
+| **Swagger** | https://localhost/swagger |
+| **PostgreSQL** | `localhost:5433` (user `postgres`, password `password`, database `recipemanager`) |
+
+The UI and API share one HTTPS origin: nginx serves the React app and proxies `/api` to the API container. Database seed data runs automatically on first API start (Development).
+
+**Optional — Cloudinary** (image uploads):
+
+```powershell
+$env:CLOUDINARY_CLOUD_NAME="your-cloud"
+$env:CLOUDINARY_API_KEY="your-key"
+$env:CLOUDINARY_API_SECRET="your-secret"
+docker compose up --build
+```
+
+**Optional — OAuth** (Google / GitHub): configure `GoogleSettings` and `GitHubSettings` in `RecipeManager.API/appsettings.json`, then pass client IDs to the UI build:
+
+```powershell
+$env:VITE_GOOGLE_CLIENT_ID="your-google-client-id"
+$env:VITE_GITHUB_CLIENT_ID="your-github-client-id"
+docker compose up --build
+```
+
+GitHub OAuth callback URL for Docker: `https://localhost/oauth/github/callback`
+
+**Seed login** (after first start): `admin@recipe.com` / `AdminPassword123!`
 
 ### Individual Docker Containers
 
@@ -434,11 +448,19 @@ dotnet ef database update --project RecipeManager.Infrastructure --startup-proje
 **Error**: `External authentication failed`
 
 **Solution**:
-- Verify OAuth credentials in `appsettings.json`
-- Check redirect URIs match OAuth provider settings
-- Ensure OAuth provider APIs are enabled
+- Verify OAuth credentials in `appsettings.json` (API) and `VITE_GOOGLE_CLIENT_ID` / `VITE_GITHUB_CLIENT_ID` (UI `.env` or Docker build args)
+- Rebuild the UI image after changing `VITE_*` variables
+- GitHub callback: `https://localhost/oauth/github/callback` (Docker) or `http://localhost:5173/oauth/github/callback` (local dev)
 
-#### 7. Image Upload Fails
+#### 7. Logged Out After Page Refresh
+
+**Solution**: The UI restores JWT from `localStorage` before routing. Clear site data only if using a stale build. Unrelated to the browser “Not secure” label for self-signed HTTPS.
+
+#### 8. Favorites Not Showing
+
+**Solution**: Recipe APIs set `isFavorite` from the `Favorites` table. Use the heart icon to toggle, then open **Favorites** or refresh the list.
+
+#### 9. Image Upload Fails
 
 **Error**: `Cloudinary upload failed`
 

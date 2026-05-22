@@ -7,9 +7,14 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: recipemanager
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d recipemanager"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   api:
     build:
@@ -17,26 +22,32 @@ services:
       dockerfile: RecipeManager.API/Dockerfile
     container_name: recipe-manager-api
     environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__DefaultConnection=Host=db;Database=recipemanager;Username=postgres;Password=password
       - JwtSettings__Secret=SuperSecretKeyThatIsAtLeast32CharactersLong!
       - JwtSettings__Issuer=RecipeManager
       - JwtSettings__Audience=RecipeManager
-      - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
-      - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
-      - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
-    ports:
-      - "5000:8080"
+      - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME:-}
+      - Cloudinary__ApiKey=${CLOUDINARY_API_KEY:-}
+      - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET:-}
+    expose:
+      - "8080"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   ui:
     build:
       context: ./RecipeManager.UI
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: https://localhost/api
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+        VITE_GITHUB_CLIENT_ID: ${VITE_GITHUB_CLIENT_ID:-}
     container_name: recipe-manager-ui
-    environment:
-      - VITE_API_URL=http://localhost:5000/api
     ports:
+      - "443:443"
       - "80:80"
     depends_on:
       - api

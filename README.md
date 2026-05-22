@@ -9,7 +9,7 @@ A full-stack culinary management application built with .NET 8, React, and Clean
 - **Recipes**: Fully searchable recipe collection with difficulty tracking and metadata.
 - **Favorites & Ratings**: Save recipes to your collection and rate them (1-5 stars).
 - **Image Uploads**: Powered by Cloudinary for high-performance recipe visuals.
-- **UI**: Modern, dark-themed React application with Sidebar navigation, Tailwind CSS, and Lucide icons.
+- **UI**: Minimal dark-themed React app with top navigation, Tailwind CSS v4, and Lucide icons.
 - **Docker**: Containerized setup for easy local development and production.
 - **CI/CD**: GitHub Actions pipeline for building, testing, and verifying Docker containers.
 - **Verification**: Unit tests using xUnit, Moq, and FluentAssertions.
@@ -29,22 +29,17 @@ A full-stack culinary management application built with .NET 8, React, and Clean
 - Node.js (v20+)
 - PostgreSQL (or use a different provider by updating `ApplicationDbContext`)
 
-### Setup Backend
-1. Navigate to `RecipeManager.API`.
-2. Update `appsettings.json` with your database connection string and OAuth credentials.
-3. Run migrations: `dotnet ef database update` (if migrations exist, or `dotnet run` to let it auto-scaffold if configured).
-4. Start the API: `dotnet run`.
+### Quick start (Docker)
 
-### Setup Frontend
-1. Navigate to `RecipeManager.UI`.
-2. Install dependencies: `npm install`.
-3. Start the dev server: `npm run dev`.
+```bash
+docker compose up --build
+```
 
-### Running with Docker
-1. Ensure Docker Desktop is running.
-2. Create a `.env` file or set environment variables for Cloudinary.
-3. Run: `docker-compose up --build`.
-4. Access the UI at `http://localhost:80`.
+Open **https://localhost** (accept the certificate warning once). Swagger: **https://localhost/swagger**.
+
+### Local development
+
+See **[Setup Guide](./docs/SETUP_GUIDE.md)** for database, API, UI, OAuth, and troubleshooting.
 
 ## 📚 Documentation
 

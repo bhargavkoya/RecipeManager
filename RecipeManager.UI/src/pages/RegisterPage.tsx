@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import FormField from '../components/FormField';
+import Button from '../components/Button';
+import { getApiErrorMessage } from '../utils/apiError';
 
-const RegisterPage: React.FC = () => {
+export default function RegisterPage() {
   const [formData, setFormData] = useState({
     email: '',
     userName: '',
@@ -37,105 +40,81 @@ const RegisterPage: React.FC = () => {
         lastName: formData.lastName,
       });
       navigate('/login');
-    } catch (err: any) {
-      setError(err.response?.data?.errors?.join(', ') || 'Registration failed');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Registration failed'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4 py-12">
-      <div className="max-w-md w-full space-y-8 bg-gray-800 p-8 rounded-xl shadow-2xl border border-gray-700">
-        <div>
-          <h2 className="text-center text-3xl font-extrabold text-white">Create your account</h2>
-          <p className="mt-2 text-center text-sm text-gray-400">
-            Or{' '}
-            <Link to="/login" className="font-medium text-blue-500 hover:text-blue-400">
-              sign in to your existing account
-            </Link>
-          </p>
-        </div>
-        {error && <div className="bg-red-500/10 border border-red-500 text-red-500 p-3 rounded-md text-sm">{error}</div>}
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-300">First Name</label>
-              <input
-                name="firstName"
-                type="text"
-                className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={formData.firstName}
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-300">Last Name</label>
-              <input
-                name="lastName"
-                type="text"
-                className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={formData.lastName}
-                onChange={handleChange}
-              />
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-300">Username</label>
-            <input
-              name="userName"
-              type="text"
-              required
-              className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={formData.userName}
-              onChange={handleChange}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-300">Email address</label>
-            <input
-              name="email"
-              type="email"
-              required
-              className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={formData.email}
-              onChange={handleChange}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-300">Password</label>
-            <input
-              name="password"
-              type="password"
-              required
-              className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={formData.password}
-              onChange={handleChange}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-300">Confirm Password</label>
-            <input
-              name="confirmPassword"
-              type="password"
-              required
-              className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-            />
-          </div>
+    <div className="flex min-h-full items-center justify-center px-4 py-12">
+      <div className="w-full max-w-sm rounded-lg border border-gray-700 bg-gray-800 p-6">
+        <h1 className="text-xl font-semibold text-white">Create account</h1>
+        <p className="mt-1 text-sm text-gray-400">
+          Already have an account?{' '}
+          <Link to="/login" className="text-blue-400 hover:text-blue-300">
+            Sign in
+          </Link>
+        </p>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 mt-6"
-          >
-            {loading ? 'Creating account...' : 'Create Account'}
-          </button>
+        {error && (
+          <div className="mt-4 rounded-md border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+            {error}
+          </div>
+        )}
+
+        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              label="First name"
+              name="firstName"
+              value={formData.firstName}
+              onChange={handleChange}
+            />
+            <FormField
+              label="Last name"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+            />
+          </div>
+          <FormField
+            label="Username"
+            name="userName"
+            required
+            value={formData.userName}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Email"
+            name="email"
+            type="email"
+            required
+            value={formData.email}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Password"
+            name="password"
+            type="password"
+            required
+            value={formData.password}
+            onChange={handleChange}
+          />
+          <FormField
+            label="Confirm password"
+            name="confirmPassword"
+            type="password"
+            required
+            value={formData.confirmPassword}
+            onChange={handleChange}
+          />
+          <Button type="submit" disabled={loading} className="w-full">
+            {loading ? 'Creating account...' : 'Create account'}
+          </Button>
         </form>
       </div>
     </div>
   );
-};
-
-export default RegisterPage;
+}

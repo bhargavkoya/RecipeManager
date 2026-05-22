@@ -1,4 +1,5 @@
 using MediatR;
+using RecipeManager.Application.Common.Interfaces;
 using RecipeManager.Application.Common.Mappings;
 using RecipeManager.Application.Dtos;
 using RecipeManager.Domain.Interfaces;
@@ -14,10 +15,12 @@ public record GetRecipesQuery(
 public class GetRecipesQueryHandler : IRequestHandler<GetRecipesQuery, PaginatedList<RecipeDto>>
 {
     private readonly IRecipeRepository _recipeRepository;
+    private readonly IApplicationDbContext _context;
 
-    public GetRecipesQueryHandler(IRecipeRepository recipeRepository)
+    public GetRecipesQueryHandler(IRecipeRepository recipeRepository, IApplicationDbContext context)
     {
         _recipeRepository = recipeRepository;
+        _context = context;
     }
 
     public async Task<PaginatedList<RecipeDto>> Handle(GetRecipesQuery request, CancellationToken cancellationToken)
@@ -29,7 +32,9 @@ public class GetRecipesQueryHandler : IRequestHandler<GetRecipesQuery, Paginated
             request.SortBy, 
             cancellationToken);
 
-        var dtos = recipes.Select(r => r.ToDto()).ToList();
+        var favoriteIds = await RecipeFavoriteMapper.GetFavoriteRecipeIdsAsync(
+            _context, request.UserId, cancellationToken);
+        var dtos = recipes.ToDtos(favoriteIds);
 
         return new PaginatedList<RecipeDto>(dtos, total, request.Page, request.PageSize);
     }

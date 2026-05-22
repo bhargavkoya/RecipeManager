@@ -20,7 +20,7 @@ export interface Recipe {
 
 export interface PaginatedList<T> {
   items: T[];
-  pageNumber: number;
+  pageIndex: number;
   totalPages: number;
   totalCount: number;
   hasPreviousPage: boolean;

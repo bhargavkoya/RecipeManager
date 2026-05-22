@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
-import { Save, X, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { createRecipe, uploadImage } from '../services/api';
+import FormField from '../components/FormField';
+import Button from '../components/Button';
+import PageHeader from '../components/PageHeader';
+import { getApiErrorMessage } from '../utils/apiError';
 
-const CreateRecipePage: React.FC = () => {
+export default function CreateRecipePage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [cookingTime, setCookingTime] = useState(30);
@@ -22,27 +26,20 @@ const CreateRecipePage: React.FC = () => {
     if (file) {
       setImageFile(file);
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
+      reader.onloadend = () => setImagePreview(reader.result as string);
       reader.readAsDataURL(file);
     }
   };
 
-  const handleAddIngredient = () => setIngredients([...ingredients, '']);
-  const handleRemoveIngredient = (index: number) => setIngredients(ingredients.filter((_, i) => i !== index));
-  const handleIngredientChange = (index: number, value: string) => {
-    const newIngredients = [...ingredients];
-    newIngredients[index] = value;
-    setIngredients(newIngredients);
-  };
-
-  const handleAddStep = () => setSteps([...steps, '']);
-  const handleRemoveStep = (index: number) => setSteps(steps.filter((_, i) => i !== index));
-  const handleStepChange = (index: number, value: string) => {
-    const newSteps = [...steps];
-    newSteps[index] = value;
-    setSteps(newSteps);
+  const updateList = (
+    list: string[],
+    setList: (v: string[]) => void,
+    index: number,
+    value: string
+  ) => {
+    const next = [...list];
+    next[index] = value;
+    setList(next);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,191 +47,162 @@ const CreateRecipePage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      let imageUrl = null;
+      let imageUrl: string | null = null;
       if (imageFile) {
-        const formData = new FormData();
-        formData.append('file', imageFile);
-        const uploadRes = await api.post('/media/upload', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const uploadRes = await uploadImage(imageFile);
         imageUrl = uploadRes.data.url;
       }
 
-      await api.post('/recipes', {
+      await createRecipe({
         name,
         description,
         cookingTimeMinutes: cookingTime,
         servingSize: servings,
-        category,
-        ingredients: ingredients.filter(i => i.trim() !== ''),
-        steps: steps.filter(s => s.trim() !== ''),
-        imageUrl
+        category: category || undefined,
+        ingredients: ingredients.filter((i) => i.trim() !== ''),
+        steps: steps.filter((s) => s.trim() !== ''),
+        imageUrl,
       });
       navigate('/');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create recipe');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to create recipe'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-white">Create New Recipe</h1>
-        <button onClick={() => navigate('/')} className="p-2 text-gray-400 hover:text-white">
-          <X size={24} />
-        </button>
-      </div>
+    <div>
+      <PageHeader title="New recipe" description="Add a recipe to your collection" />
 
-      <form onSubmit={handleSubmit} className="space-y-8 bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-700">
-        {error && <div className="bg-red-500/10 border border-red-500 text-red-500 p-4 rounded-lg">{error}</div>}
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {error && (
+          <div className="rounded-md border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+            {error}
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="md:col-span-2">
-            <label className="block text-sm font-black text-gray-400 mb-4 uppercase tracking-widest">Recipe Image</label>
-            <div className="flex flex-col md:flex-row gap-6 items-center">
-              <div className="w-full md:w-64 h-48 bg-gray-900 rounded-[2rem] border-2 border-dashed border-gray-700 overflow-hidden flex items-center justify-center group relative">
-                {imagePreview ? (
-                  <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-gray-600 text-center p-4">
-                    <Plus className="mx-auto mb-2 opacity-20" size={32} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Preview</span>
-                  </div>
-                )}
-              </div>
-              <div className="flex-1 w-full">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="block w-full text-sm text-gray-400 file:mr-4 file:py-3 file:px-6 file:rounded-xl file:border-0 file:text-sm file:font-black file:bg-blue-600 file:text-white hover:file:bg-blue-700 transition-all cursor-pointer"
-                />
-                <p className="mt-4 text-[10px] text-gray-500 font-medium uppercase tracking-widest">JPG, PNG or WEBP. Max 5MB.</p>
-              </div>
+        <div className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <label className="block text-sm font-medium text-gray-300">Image (optional)</label>
+          <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div className="flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-gray-600 bg-gray-900 sm:w-40">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-sm text-gray-500">No image</span>
+              )}
             </div>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-400 mb-2">Recipe Name</label>
             <input
-              type="text"
-              required
-              className="w-full bg-gray-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-blue-500"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-400 mb-2">Description</label>
-            <textarea
-              required
-              rows={3}
-              className="w-full bg-gray-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-blue-500"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Cooking Time (minutes)</label>
-            <input
-              type="number"
-              className="w-full bg-gray-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-blue-500"
-              value={cookingTime}
-              onChange={(e) => setCookingTime(parseInt(e.target.value))}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">Serving Size</label>
-            <input
-              type="number"
-              className="w-full bg-gray-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-blue-500"
-              value={servings}
-              onChange={(e) => setServings(parseInt(e.target.value))}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-400 mb-2">Category (e.g. Italian, Breakfast)</label>
-            <input
-              type="text"
-              className="w-full bg-gray-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-blue-500"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="block w-full text-sm text-gray-400 file:mr-3 file:rounded-md file:border-0 file:bg-gray-700 file:px-3 file:py-2 file:text-sm file:text-white hover:file:bg-gray-600"
             />
           </div>
         </div>
 
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-white">Ingredients</h3>
-            <button type="button" onClick={handleAddIngredient} className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-sm">
-              <Plus size={16} /> Add Ingredient
-            </button>
+        <div className="space-y-4 rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <FormField label="Name" required value={name} onChange={(e) => setName(e.target.value)} />
+          <FormField
+            label="Description"
+            as="textarea"
+            required
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              label="Cooking time (minutes)"
+              type="number"
+              min={1}
+              value={cookingTime}
+              onChange={(e) => setCookingTime(parseInt(e.target.value, 10) || 0)}
+            />
+            <FormField
+              label="Servings"
+              type="number"
+              min={1}
+              value={servings}
+              onChange={(e) => setServings(parseInt(e.target.value, 10) || 0)}
+            />
           </div>
-          <div className="space-y-3">
+          <FormField
+            label="Category"
+            placeholder="e.g. Italian, Breakfast"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+        </div>
+
+        <div className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-white">Ingredients</h2>
+            <Button type="button" variant="ghost" onClick={() => setIngredients([...ingredients, ''])}>
+              <Plus size={16} /> Add
+            </Button>
+          </div>
+          <div className="space-y-2">
             {ingredients.map((ing, index) => (
               <div key={index} className="flex gap-2">
                 <input
-                  type="text"
-                  className="flex-1 bg-gray-700 border-none rounded-lg p-2 text-sm text-white focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
                   value={ing}
-                  onChange={(e) => handleIngredientChange(index, e.target.value)}
+                  onChange={(e) => updateList(ingredients, setIngredients, index, e.target.value)}
                   placeholder={`Ingredient ${index + 1}`}
                 />
-                <button type="button" onClick={() => handleRemoveIngredient(index)} className="p-2 text-gray-500 hover:text-red-400">
-                  <Trash2 size={18} />
+                <button
+                  type="button"
+                  onClick={() => setIngredients(ingredients.filter((_, i) => i !== index))}
+                  className="rounded-md p-2 text-gray-500 hover:text-red-400"
+                  aria-label="Remove ingredient"
+                >
+                  <Trash2 size={16} />
                 </button>
               </div>
             ))}
           </div>
         </div>
 
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-white">Steps</h3>
-            <button type="button" onClick={handleAddStep} className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-sm">
-              <Plus size={16} /> Add Step
-            </button>
+        <div className="rounded-lg border border-gray-700 bg-gray-800 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-white">Steps</h2>
+            <Button type="button" variant="ghost" onClick={() => setSteps([...steps, ''])}>
+              <Plus size={16} /> Add
+            </Button>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {steps.map((step, index) => (
               <div key={index} className="flex gap-2">
                 <textarea
-                  className="flex-1 bg-gray-700 border-none rounded-lg p-2 text-sm text-white focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
                   value={step}
-                  onChange={(e) => handleStepChange(index, e.target.value)}
+                  onChange={(e) => updateList(steps, setSteps, index, e.target.value)}
                   placeholder={`Step ${index + 1}`}
                   rows={2}
                 />
-                <button type="button" onClick={() => handleRemoveStep(index)} className="p-2 text-gray-500 hover:text-red-400">
-                  <Trash2 size={18} />
+                <button
+                  type="button"
+                  onClick={() => setSteps(steps.filter((_, i) => i !== index))}
+                  className="rounded-md p-2 text-gray-500 hover:text-red-400"
+                  aria-label="Remove step"
+                >
+                  <Trash2 size={16} />
                 </button>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex justify-end gap-4 pt-4">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="px-6 py-2 rounded-lg text-gray-400 hover:text-white border border-gray-600 hover:border-white transition-all"
-          >
+        <div className="flex justify-end gap-3">
+          <Button type="button" variant="secondary" onClick={() => navigate('/')}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex items-center gap-2 px-8 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50"
-          >
-            <Save size={18} />
-            {loading ? 'Saving...' : 'Save Recipe'}
-          </button>
+          </Button>
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Saving...' : 'Save recipe'}
+          </Button>
         </div>
       </form>
     </div>
   );
-};
-
-export default CreateRecipePage;
+}

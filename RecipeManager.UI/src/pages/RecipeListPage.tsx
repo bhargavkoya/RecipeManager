@@ -1,76 +1,136 @@
-import React, { useEffect, useState } from 'react';
-import api from '../services/api';
-import RecipeCard from '../components/RecipeCard';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
+import { getRecipes, searchRecipes } from '../services/api';
+import type { Recipe } from '../types';
+import RecipeCard from '../components/RecipeCard';
+import PageHeader from '../components/PageHeader';
+import Button from '../components/Button';
+import EmptyState from '../components/EmptyState';
+import Spinner from '../components/Spinner';
+import { getApiErrorMessage } from '../utils/apiError';
 
-const RecipeListPage: React.FC = () => {
-  const [recipes, setRecipes] = useState<any[]>([]);
+export default function RecipeListPage() {
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchRecipes();
-  }, []);
-
-  const fetchRecipes = async () => {
+  const fetchRecipes = useCallback(async (query: string, pageNum: number) => {
+    setLoading(true);
+    setError('');
     try {
-      const response = await api.get('/recipes');
-      setRecipes(response.data.items);
+      if (query.trim()) {
+        const response = await searchRecipes(query.trim());
+        setRecipes(response.data);
+        setTotalPages(1);
+      } else {
+        const response = await getRecipes(pageNum, 12);
+        setRecipes(response.data.items);
+        setTotalPages(response.data.totalPages);
+      }
     } catch (err) {
-      console.error('Failed to fetch recipes', err);
+      setError(getApiErrorMessage(err, 'Failed to load recipes'));
+      setRecipes([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const filteredRecipes = recipes.filter(r => 
-    r.name.toLowerCase().includes(search.toLowerCase()) ||
-    r.description.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRecipes(search, page);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search, page, fetchRecipes]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-        <div>
-          <h1 className="text-4xl font-extrabold text-white tracking-tight">My Recipes</h1>
-          <p className="mt-2 text-gray-400">Manage and explore your culinary creations.</p>
-        </div>
-        <button className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors shadow-lg shadow-blue-500/20">
-          <Plus size={20} />
-          Create Recipe
-        </button>
-      </div>
+    <div>
+      <PageHeader
+        title="Recipes"
+        description="Browse and manage your recipes"
+        action={
+          <Link to="/create">
+            <Button>
+              <Plus size={16} />
+              New recipe
+            </Button>
+          </Link>
+        }
+      />
 
-      <div className="relative mb-12">
-        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500" size={20} />
+      <div className="relative mb-6">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
         <input
           type="text"
           placeholder="Search recipes..."
-          className="w-full bg-gray-800 border-none rounded-xl py-4 pl-12 pr-4 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 transition-all shadow-inner"
+          className="w-full rounded-md border border-gray-700 bg-gray-800 py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
+      {error && (
+        <div className="mb-4 rounded-md border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+          {error}
+        </div>
+      )}
+
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="h-64 bg-gray-800/50 animate-pulse rounded-xl"></div>
-          ))}
-        </div>
-      ) : filteredRecipes.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredRecipes.map((recipe) => (
-            <RecipeCard key={recipe.id} recipe={recipe} onClick={() => console.log('Recipe details', recipe.id)} />
-          ))}
-        </div>
+        <Spinner />
+      ) : recipes.length > 0 ? (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recipes.map((recipe) => (
+              <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                onClick={() => navigate(`/recipe/${recipe.id}`)}
+              />
+            ))}
+          </div>
+          {!search.trim() && totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <Button
+                variant="secondary"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-gray-400">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </>
       ) : (
-        <div className="text-center py-24 bg-gray-800/30 rounded-2xl border-2 border-dashed border-gray-700">
-          <p className="text-gray-400 text-lg">No recipes found. Start by creating one!</p>
-        </div>
+        <EmptyState
+          title="No recipes found"
+          description={search ? 'Try a different search term' : 'Create your first recipe to get started'}
+          action={
+            !search ? (
+              <Link to="/create">
+                <Button>New recipe</Button>
+              </Link>
+            ) : undefined
+          }
+        />
       )}
     </div>
   );
-};
-
-export default RecipeListPage;
+}

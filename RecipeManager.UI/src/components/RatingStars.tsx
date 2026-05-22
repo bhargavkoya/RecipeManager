@@ -1,4 +1,3 @@
-import React from 'react';
 import { Star } from 'lucide-react';
 
 interface RatingStarsProps {
@@ -9,30 +8,35 @@ interface RatingStarsProps {
   onRate?: (score: number) => void;
 }
 
-const RatingStars: React.FC<RatingStarsProps> = ({ 
-  rating, 
-  max = 5, 
-  size = 18, 
-  className = "", 
-  onRate 
-}) => {
+export default function RatingStars({
+  rating,
+  max = 5,
+  size = 18,
+  className = '',
+  onRate,
+}: RatingStarsProps) {
   return (
-    <div className={`flex items-center gap-1 ${className}`}>
+    <div className={`flex items-center gap-0.5 ${className}`}>
       {[...Array(max)].map((_, i) => {
         const starValue = i + 1;
-        const isFilled = starValue <= rating;
-        
+        const isFilled = starValue <= Math.round(rating);
+
         return (
-          <Star
+          <button
             key={i}
-            size={size}
-            className={`${isFilled ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'} ${onRate ? 'cursor-pointer hover:scale-110 transition-transform' : ''}`}
-            onClick={() => onRate && onRate(starValue)}
-          />
+            type="button"
+            disabled={!onRate}
+            onClick={() => onRate?.(starValue)}
+            className={onRate ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}
+            aria-label={onRate ? `Rate ${starValue} stars` : undefined}
+          >
+            <Star
+              size={size}
+              className={isFilled ? 'fill-amber-400 text-amber-400' : 'text-gray-600'}
+            />
+          </button>
         );
       })}
     </div>
   );
-};
-
-export default RatingStars;
+}
